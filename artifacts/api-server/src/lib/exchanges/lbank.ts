@@ -54,7 +54,7 @@ export const lbankAdapter: ExchangeAdapter = {
             lastPrice: item.ticker.latest,
             bidPrice: item.ticker.latest,
             askPrice: item.ticker.latest,
-            volume24h: item.ticker.vol,
+            volume24h: item.ticker.turnover,
             change24h: item.ticker.change,
           } satisfies TickerData;
         })
