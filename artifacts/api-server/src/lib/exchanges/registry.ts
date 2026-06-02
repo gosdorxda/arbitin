@@ -1,8 +1,10 @@
 import type { ExchangeAdapter } from "./types";
 import { lbankAdapter } from "./lbank";
+import { mexcAdapter } from "./mexc";
 
 const adapters: ExchangeAdapter[] = [
   lbankAdapter,
+  mexcAdapter,
 ];
 
 const adapterMap = new Map<string, ExchangeAdapter>(
@@ -28,6 +30,7 @@ export const DEFAULT_EXCHANGES = adapters.map((a) => ({
 function getBaseUrl(slug: string): string {
   const urls: Record<string, string> = {
     lbank: "https://api.lbkex.com",
+    mexc: "https://api.mexc.com",
   };
   return urls[slug] ?? "";
 }
@@ -35,6 +38,7 @@ function getBaseUrl(slug: string): string {
 function getLogoUrl(slug: string): string {
   const logos: Record<string, string> = {
     lbank: "https://lbank.com/favicon.ico",
+    mexc: "https://www.mexc.com/favicon.ico",
   };
   return logos[slug] ?? "";
 }
