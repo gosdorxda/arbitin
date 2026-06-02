@@ -29,13 +29,6 @@ interface LbankDepthResponse {
   error_code: number;
 }
 
-const USDT_PAIRS = [
-  "btc_usdt", "eth_usdt", "xrp_usdt", "sol_usdt", "ada_usdt",
-  "doge_usdt", "dot_usdt", "avax_usdt", "link_usdt", "ltc_usdt",
-  "uni_usdt", "atom_usdt", "matic_usdt", "etc_usdt", "xlm_usdt",
-  "bch_usdt", "near_usdt", "fil_usdt", "aave_usdt", "sand_usdt",
-];
-
 export const lbankAdapter: ExchangeAdapter = {
   slug: "lbank",
   name: "LBank",
@@ -43,14 +36,12 @@ export const lbankAdapter: ExchangeAdapter = {
   async fetchTickers(): Promise<TickerData[]> {
     try {
       const url = "https://api.lbkex.com/v2/ticker/24hr.do?symbol=all";
-      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = (await res.json()) as LbankTickersResponse;
       if (json.result !== "true") throw new Error(`LBank error code ${json.error_code}`);
 
-      const targetSet = new Set(USDT_PAIRS);
       return json.data
-        .filter((item) => targetSet.has(item.symbol))
         .map((item) => {
           const [base, quote] = item.symbol.split("_");
           if (!base || !quote) return null;
