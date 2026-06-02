@@ -28,6 +28,7 @@ export const ListExchangesResponseItem = zod.object({
   "logoUrl": zod.string().nullish(),
   "isActive": zod.boolean(),
   "marketCount": zod.number().nullish(),
+  "pairUrlTemplate": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -69,6 +70,7 @@ export const UpdateExchangeResponse = zod.object({
   "logoUrl": zod.string().nullish(),
   "isActive": zod.boolean(),
   "marketCount": zod.number().nullish(),
+  "pairUrlTemplate": zod.string().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -129,6 +131,7 @@ export const ListMarketsResponseItem = zod.object({
   "baseAsset": zod.string(),
   "quoteAsset": zod.string(),
   "isActive": zod.boolean(),
+  "pairUrl": zod.string().nullish(),
   "ticker": zod.object({
   "id": zod.number(),
   "marketId": zod.number(),

@@ -20,6 +20,7 @@ router.get("/markets", async (req, res) => {
       exchangeId: marketsTable.exchangeId,
       exchangeName: exchangesTable.name,
       exchangeSlug: exchangesTable.slug,
+      pairUrlTemplate: exchangesTable.pairUrlTemplate,
       symbol: marketsTable.symbol,
       baseAsset: marketsTable.baseAsset,
       quoteAsset: marketsTable.quoteAsset,
@@ -47,30 +48,40 @@ router.get("/markets", async (req, res) => {
     )
     .orderBy(asc(marketsTable.symbol), asc(exchangesTable.name));
 
-  const result = rows.map((r) => ({
-    id: r.id,
-    exchangeId: r.exchangeId,
-    exchangeName: r.exchangeName,
-    exchangeSlug: r.exchangeSlug,
-    symbol: r.symbol,
-    baseAsset: r.baseAsset,
-    quoteAsset: r.quoteAsset,
-    isActive: r.isActive,
-    createdAt: r.createdAt,
-    ticker: r.tickerId
-      ? {
-          id: r.tickerId,
-          marketId: r.tickerMarketId,
-          exchangeId: r.tickerExchangeId,
-          lastPrice: r.lastPrice,
-          bidPrice: r.bidPrice,
-          askPrice: r.askPrice,
-          volume24h: r.volume24h,
-          change24h: r.change24h,
-          fetchedAt: r.fetchedAt,
-        }
-      : null,
-  }));
+  const result = rows.map((r) => {
+    const pairUrl = r.pairUrlTemplate
+      ? r.pairUrlTemplate
+          .replace("{BASE}", r.baseAsset.toUpperCase())
+          .replace("{QUOTE}", r.quoteAsset.toUpperCase())
+          .replace("{base}", r.baseAsset.toLowerCase())
+          .replace("{quote}", r.quoteAsset.toLowerCase())
+      : null;
+    return {
+      id: r.id,
+      exchangeId: r.exchangeId,
+      exchangeName: r.exchangeName,
+      exchangeSlug: r.exchangeSlug,
+      symbol: r.symbol,
+      baseAsset: r.baseAsset,
+      quoteAsset: r.quoteAsset,
+      isActive: r.isActive,
+      createdAt: r.createdAt,
+      pairUrl,
+      ticker: r.tickerId
+        ? {
+            id: r.tickerId,
+            marketId: r.tickerMarketId,
+            exchangeId: r.tickerExchangeId,
+            lastPrice: r.lastPrice,
+            bidPrice: r.bidPrice,
+            askPrice: r.askPrice,
+            volume24h: r.volume24h,
+            change24h: r.change24h,
+            fetchedAt: r.fetchedAt,
+          }
+        : null,
+    };
+  });
 
   res.json(result);
 });

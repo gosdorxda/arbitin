@@ -14,6 +14,7 @@ export interface Exchange {
   logoUrl?: string | null;
   isActive: boolean;
   marketCount?: number | null;
+  pairUrlTemplate?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

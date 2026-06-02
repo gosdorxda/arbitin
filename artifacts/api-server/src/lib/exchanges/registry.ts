@@ -24,6 +24,7 @@ export const DEFAULT_EXCHANGES = adapters.map((a) => ({
   slug: a.slug,
   baseUrl: getBaseUrl(a.slug),
   logoUrl: getLogoUrl(a.slug),
+  pairUrlTemplate: getPairUrlTemplate(a.slug),
   isActive: true,
 }));
 
@@ -41,4 +42,12 @@ function getLogoUrl(slug: string): string {
     mexc: "https://www.mexc.com/favicon.ico",
   };
   return logos[slug] ?? "";
+}
+
+function getPairUrlTemplate(slug: string): string | null {
+  const templates: Record<string, string> = {
+    lbank: "https://www.lbank.com/en-US/trade/{base}_{quote}/",
+    mexc: "https://www.mexc.com/en-US/exchange/{BASE}_{QUOTE}",
+  };
+  return templates[slug] ?? null;
 }

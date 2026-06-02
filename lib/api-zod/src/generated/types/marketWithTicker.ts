@@ -16,5 +16,6 @@ export interface MarketWithTicker {
   baseAsset: string;
   quoteAsset: string;
   isActive: boolean;
+  pairUrl?: string | null;
   ticker?: Ticker | null;
 }

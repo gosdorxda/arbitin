@@ -22,7 +22,7 @@ export async function seedExchanges(): Promise<void> {
       .values(ex)
       .onConflictDoUpdate({
         target: exchangesTable.slug,
-        set: { name: ex.name, baseUrl: ex.baseUrl, logoUrl: ex.logoUrl, isActive: ex.isActive },
+        set: { name: ex.name, baseUrl: ex.baseUrl, logoUrl: ex.logoUrl, pairUrlTemplate: ex.pairUrlTemplate, isActive: ex.isActive },
       });
   }
 

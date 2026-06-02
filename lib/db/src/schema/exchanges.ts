@@ -8,6 +8,7 @@ export const exchangesTable = pgTable("exchanges", {
   slug: varchar("slug", { length: 50 }).notNull().unique(),
   baseUrl: text("base_url").notNull(),
   logoUrl: text("logo_url"),
+  pairUrlTemplate: text("pair_url_template"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

@@ -285,6 +285,9 @@ components:
         marketCount:
           type: integer
           nullable: true
+        pairUrlTemplate:
+          type: string
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -430,6 +433,9 @@ components:
           type: string
         isActive:
           type: boolean
+        pairUrl:
+          type: string
+          nullable: true
         ticker:
           $ref: "#/components/schemas/Ticker"
           nullable: true

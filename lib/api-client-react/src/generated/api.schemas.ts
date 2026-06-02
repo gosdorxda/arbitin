@@ -17,6 +17,7 @@ export interface Exchange {
   logoUrl?: string | null;
   isActive: boolean;
   marketCount?: number | null;
+  pairUrlTemplate?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -74,6 +75,7 @@ export interface MarketWithTicker {
   baseAsset: string;
   quoteAsset: string;
   isActive: boolean;
+  pairUrl?: string | null;
   ticker?: Ticker | null;
 }
 
