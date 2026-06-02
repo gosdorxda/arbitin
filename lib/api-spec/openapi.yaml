@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Arbitrage website API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: exchanges
+    description: Exchange management
+  - name: markets
+    description: Market data and arbitrage
 paths:
   /healthz:
     get:
@@ -24,6 +28,234 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /exchanges:
+    get:
+      operationId: listExchanges
+      tags: [exchanges]
+      summary: List all exchanges
+      responses:
+        "200":
+          description: List of exchanges
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exchange"
+    post:
+      operationId: createExchange
+      tags: [exchanges]
+      summary: Add a new exchange
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExchangeRequest"
+      responses:
+        "201":
+          description: Exchange created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exchange"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Exchange slug already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /exchanges/{id}:
+    patch:
+      operationId: updateExchange
+      tags: [exchanges]
+      summary: Update exchange (toggle active, rename, etc.)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateExchangeRequest"
+      responses:
+        "200":
+          description: Exchange updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exchange"
+        "404":
+          description: Exchange not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteExchange
+      tags: [exchanges]
+      summary: Remove an exchange
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Exchange deleted
+        "404":
+          description: Exchange not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /exchanges/{id}/sync:
+    post:
+      operationId: syncExchange
+      tags: [exchanges]
+      summary: Manually trigger data fetch for an exchange
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sync result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncResult"
+        "404":
+          description: Exchange not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Exchange inactive or adapter not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /exchanges/sync-all:
+    post:
+      operationId: syncAllExchanges
+      tags: [exchanges]
+      summary: Trigger data fetch for all active exchanges
+      responses:
+        "200":
+          description: Sync results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SyncResult"
+
+  /markets:
+    get:
+      operationId: listMarkets
+      tags: [markets]
+      summary: List all markets with latest ticker data
+      parameters:
+        - name: exchangeId
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Filter by exchange
+        - name: symbol
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by symbol (e.g. BTC/USDT)
+        - name: baseAsset
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by base asset (e.g. BTC)
+      responses:
+        "200":
+          description: List of markets with latest ticker
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MarketWithTicker"
+
+  /markets/arbitrage:
+    get:
+      operationId: getArbitrageOpportunities
+      tags: [markets]
+      summary: Get arbitrage opportunities across exchanges
+      parameters:
+        - name: minSpreadPct
+          in: query
+          required: false
+          schema:
+            type: number
+          description: Minimum spread percentage (default 0.1)
+        - name: baseAsset
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by base asset
+      responses:
+        "200":
+          description: List of arbitrage opportunities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ArbitrageOpportunity"
+
+  /markets/{id}/orderbook:
+    get:
+      operationId: getOrderbook
+      tags: [markets]
+      summary: Get orderbook for a specific market
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Orderbook data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Orderbook"
+        "404":
+          description: Market not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +266,273 @@ components:
       required:
         - status
 
+    Exchange:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        baseUrl:
+          type: string
+        logoUrl:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - slug
+        - baseUrl
+        - isActive
+        - createdAt
+        - updatedAt
+
+    CreateExchangeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        baseUrl:
+          type: string
+        logoUrl:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+          default: true
+      required:
+        - name
+        - slug
+        - baseUrl
+
+    UpdateExchangeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        logoUrl:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+
+    SyncResult:
+      type: object
+      properties:
+        exchangeId:
+          type: integer
+        exchangeName:
+          type: string
+        marketsUpdated:
+          type: integer
+        success:
+          type: boolean
+        error:
+          type: string
+          nullable: true
+      required:
+        - exchangeId
+        - exchangeName
+        - marketsUpdated
+        - success
+
+    Ticker:
+      type: object
+      properties:
+        id:
+          type: integer
+        marketId:
+          type: integer
+        exchangeId:
+          type: integer
+        lastPrice:
+          type: string
+        bidPrice:
+          type: string
+          nullable: true
+        askPrice:
+          type: string
+          nullable: true
+        volume24h:
+          type: string
+          nullable: true
+        change24h:
+          type: string
+          nullable: true
+        fetchedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - marketId
+        - exchangeId
+        - lastPrice
+        - fetchedAt
+
+    Market:
+      type: object
+      properties:
+        id:
+          type: integer
+        exchangeId:
+          type: integer
+        symbol:
+          type: string
+        baseAsset:
+          type: string
+        quoteAsset:
+          type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - exchangeId
+        - symbol
+        - baseAsset
+        - quoteAsset
+        - isActive
+        - createdAt
+
+    MarketWithTicker:
+      type: object
+      properties:
+        id:
+          type: integer
+        exchangeId:
+          type: integer
+        exchangeName:
+          type: string
+        exchangeSlug:
+          type: string
+        symbol:
+          type: string
+        baseAsset:
+          type: string
+        quoteAsset:
+          type: string
+        isActive:
+          type: boolean
+        ticker:
+          $ref: "#/components/schemas/Ticker"
+          nullable: true
+      required:
+        - id
+        - exchangeId
+        - exchangeName
+        - exchangeSlug
+        - symbol
+        - baseAsset
+        - quoteAsset
+        - isActive
+
+    ArbitrageOpportunity:
+      type: object
+      properties:
+        symbol:
+          type: string
+        baseAsset:
+          type: string
+        quoteAsset:
+          type: string
+        buyExchange:
+          type: string
+        buyExchangeSlug:
+          type: string
+        buyPrice:
+          type: string
+        sellExchange:
+          type: string
+        sellExchangeSlug:
+          type: string
+        sellPrice:
+          type: string
+        spreadPct:
+          type: number
+        spreadAbs:
+          type: string
+        potentialProfit:
+          type: string
+      required:
+        - symbol
+        - baseAsset
+        - quoteAsset
+        - buyExchange
+        - buyExchangeSlug
+        - buyPrice
+        - sellExchange
+        - sellExchangeSlug
+        - sellPrice
+        - spreadPct
+        - spreadAbs
+        - potentialProfit
+
+    OrderbookLevel:
+      type: object
+      properties:
+        level:
+          type: integer
+        price:
+          type: string
+        quantity:
+          type: string
+      required:
+        - level
+        - price
+        - quantity
+
+    Orderbook:
+      type: object
+      properties:
+        marketId:
+          type: integer
+        symbol:
+          type: string
+        exchangeId:
+          type: integer
+        exchangeName:
+          type: string
+        bids:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderbookLevel"
+        asks:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderbookLevel"
+        fetchedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - marketId
+        - symbol
+        - exchangeId
+        - exchangeName
+        - bids
+        - asks
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+          nullable: true
+      required:
+        - error
