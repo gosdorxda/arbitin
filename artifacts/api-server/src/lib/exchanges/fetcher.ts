@@ -5,7 +5,7 @@ import {
   tickersTable,
   orderbookEntriesTable,
 } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, notInArray } from "drizzle-orm";
 import { getAdapter } from "./registry";
 import { logger } from "../logger";
 
@@ -41,6 +41,8 @@ export async function syncExchange(exchangeId: number): Promise<SyncResult> {
     const tickers = await adapter.fetchTickers();
     let marketsUpdated = 0;
 
+    const activeSymbols: string[] = [];
+
     for (const ticker of tickers) {
       const [market] = await db
         .insert(marketsTable)
@@ -58,6 +60,7 @@ export async function syncExchange(exchangeId: number): Promise<SyncResult> {
         .returning();
 
       if (!market) continue;
+      activeSymbols.push(ticker.symbol);
 
       await db
         .insert(tickersTable)
@@ -84,6 +87,21 @@ export async function syncExchange(exchangeId: number): Promise<SyncResult> {
         });
 
       marketsUpdated++;
+    }
+
+    if (activeSymbols.length > 0) {
+      const stale = await db
+        .delete(marketsTable)
+        .where(
+          and(
+            eq(marketsTable.exchangeId, exchange.id),
+            notInArray(marketsTable.symbol, activeSymbols),
+          )
+        )
+        .returning({ symbol: marketsTable.symbol });
+      if (stale.length > 0) {
+        logger.info({ exchange: exchange.slug, removed: stale.length }, "Removed stale markets");
+      }
     }
 
     logger.info({ exchange: exchange.slug, marketsUpdated }, "Exchange sync complete");

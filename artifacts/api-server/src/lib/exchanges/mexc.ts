@@ -28,17 +28,11 @@ export const mexcAdapter: ExchangeAdapter = {
       const json = (await res.json()) as MexcTickerItem[];
 
       return json
+        .filter((item) => item.symbol.endsWith("USDT"))
         .map((item) => {
           const sym = item.symbol;
-          let baseAsset: string;
-          let quoteAsset: string;
-
-          const quoteSuffixes = ["USDT", "USDC", "BTC", "ETH", "BNB"];
-          const matched = quoteSuffixes.find((q) => sym.endsWith(q));
-          if (!matched) return null;
-
-          quoteAsset = matched;
-          baseAsset = sym.slice(0, sym.length - matched.length);
+          const quoteAsset = "USDT";
+          const baseAsset = sym.slice(0, sym.length - 4);
           if (!baseAsset) return null;
 
           return {

@@ -42,6 +42,7 @@ export const lbankAdapter: ExchangeAdapter = {
       if (json.result !== "true") throw new Error(`LBank error code ${json.error_code}`);
 
       return json.data
+        .filter((item) => item.symbol.endsWith("_usdt"))
         .map((item) => {
           const [base, quote] = item.symbol.split("_");
           if (!base || !quote) return null;
