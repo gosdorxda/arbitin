@@ -27,6 +27,7 @@ export const ListExchangesResponseItem = zod.object({
   "baseUrl": zod.string(),
   "logoUrl": zod.string().nullish(),
   "isActive": zod.boolean(),
+  "marketCount": zod.number().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })
@@ -67,6 +68,7 @@ export const UpdateExchangeResponse = zod.object({
   "baseUrl": zod.string(),
   "logoUrl": zod.string().nullish(),
   "isActive": zod.boolean(),
+  "marketCount": zod.number().nullish(),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
 })

@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useListMarkets, getListMarketsQueryKey, useGetOrderbook, getGetOrderbookQueryKey } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Search, X } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Search } from "lucide-react";
+import { formatPrice, formatVolume, formatChange } from "@/lib/format";
 
 export default function Markets() {
   const [search, setSearch] = useState("");
@@ -86,20 +86,20 @@ export default function Markets() {
                           {market.exchangeSlug}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right font-medium">
-                        {market.ticker?.lastPrice ? Number(market.ticker.lastPrice).toLocaleString(undefined, { maximumFractionDigits: 6 }) : "-"}
+                      <TableCell className="text-right font-medium font-mono">
+                        {formatPrice(market.ticker?.lastPrice)}
                       </TableCell>
-                      <TableCell className="text-right text-muted-foreground">
-                        {market.ticker?.bidPrice ? Number(market.ticker.bidPrice).toLocaleString(undefined, { maximumFractionDigits: 6 }) : "-"}
+                      <TableCell className="text-right text-muted-foreground font-mono">
+                        {formatPrice(market.ticker?.bidPrice)}
                       </TableCell>
-                      <TableCell className="text-right text-muted-foreground">
-                        {market.ticker?.askPrice ? Number(market.ticker.askPrice).toLocaleString(undefined, { maximumFractionDigits: 6 }) : "-"}
+                      <TableCell className="text-right text-muted-foreground font-mono">
+                        {formatPrice(market.ticker?.askPrice)}
                       </TableCell>
-                      <TableCell className="text-right">
-                        {market.ticker?.volume24h ? Number(market.ticker.volume24h).toLocaleString(undefined, { maximumFractionDigits: 2 }) : "-"}
+                      <TableCell className="text-right font-mono">
+                        {formatVolume(market.ticker?.volume24h)}
                       </TableCell>
                       <TableCell className={`text-right font-medium ${chg !== 0 ? (isPositive ? "text-profit" : "text-loss") : ""}`}>
-                        {chg > 0 ? "+" : ""}{chg.toFixed(2)}%
+                        {formatChange(market.ticker?.change24h)}
                       </TableCell>
                     </TableRow>
                   );
@@ -154,8 +154,8 @@ function OrderbookPanel({ marketId, onClose }: { marketId: number | null, onClos
                 {ob.asks.slice().reverse().map((ask, i) => (
                   <div key={`ask-${i}`} className="flex justify-between text-sm py-1 px-2 relative group hover:bg-muted/50">
                     <div className="absolute inset-y-0 right-0 bg-loss/10" style={{ width: `${Math.min(100, Number(ask.quantity) * 10)}%` }} />
-                    <span className="text-loss relative z-10">{Number(ask.price).toLocaleString(undefined, { maximumFractionDigits: 6 })}</span>
-                    <span className="relative z-10">{Number(ask.quantity).toLocaleString(undefined, { maximumFractionDigits: 4 })}</span>
+                    <span className="text-loss relative z-10">{formatPrice(ask.price)}</span>
+                    <span className="relative z-10">{Number(ask.quantity).toLocaleString(undefined, { maximumFractionDigits: 6 })}</span>
                   </div>
                 ))}
               </div>
@@ -168,8 +168,8 @@ function OrderbookPanel({ marketId, onClose }: { marketId: number | null, onClos
                 {ob.bids.map((bid, i) => (
                   <div key={`bid-${i}`} className="flex justify-between text-sm py-1 px-2 relative group hover:bg-muted/50">
                     <div className="absolute inset-y-0 right-0 bg-profit/10" style={{ width: `${Math.min(100, Number(bid.quantity) * 10)}%` }} />
-                    <span className="text-profit relative z-10">{Number(bid.price).toLocaleString(undefined, { maximumFractionDigits: 6 })}</span>
-                    <span className="relative z-10">{Number(bid.quantity).toLocaleString(undefined, { maximumFractionDigits: 4 })}</span>
+                    <span className="text-profit relative z-10">{formatPrice(bid.price)}</span>
+                    <span className="relative z-10">{Number(bid.quantity).toLocaleString(undefined, { maximumFractionDigits: 6 })}</span>
                   </div>
                 ))}
               </div>

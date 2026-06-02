@@ -1,14 +1,29 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { exchangesTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { exchangesTable, marketsTable } from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { syncExchange, syncAllExchanges } from "../lib/exchanges/fetcher";
 
 const router = Router();
 
 router.get("/exchanges", async (req, res) => {
-  const exchanges = await db.select().from(exchangesTable).orderBy(exchangesTable.name);
+  const exchanges = await db
+    .select({
+      id: exchangesTable.id,
+      name: exchangesTable.name,
+      slug: exchangesTable.slug,
+      baseUrl: exchangesTable.baseUrl,
+      logoUrl: exchangesTable.logoUrl,
+      isActive: exchangesTable.isActive,
+      createdAt: exchangesTable.createdAt,
+      updatedAt: exchangesTable.updatedAt,
+      marketCount: sql<number>`cast(count(${marketsTable.id}) as int)`,
+    })
+    .from(exchangesTable)
+    .leftJoin(marketsTable, eq(marketsTable.exchangeId, exchangesTable.id))
+    .groupBy(exchangesTable.id)
+    .orderBy(exchangesTable.name);
   res.json(exchanges);
 });
 

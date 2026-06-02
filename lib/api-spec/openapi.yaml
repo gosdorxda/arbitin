@@ -282,6 +282,9 @@ components:
           nullable: true
         isActive:
           type: boolean
+        marketCount:
+          type: integer
+          nullable: true
         createdAt:
           type: string
           format: date-time

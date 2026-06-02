@@ -1,6 +1,6 @@
 import { useListExchanges, getListExchangesQueryKey, useUpdateExchange, useSyncExchange, useSyncAllExchanges } from "@workspace/api-client-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -104,6 +104,7 @@ export default function Exchanges() {
                 <TableHead className="w-[60px]">Status</TableHead>
                 <TableHead>Exchange</TableHead>
                 <TableHead>Base URL</TableHead>
+                <TableHead className="text-right">Markets</TableHead>
                 <TableHead>Last Updated</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -115,13 +116,14 @@ export default function Exchanges() {
                     <TableCell><Skeleton className="h-6 w-10" /></TableCell>
                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                     <TableCell><Skeleton className="h-4 w-48" /></TableCell>
+                    <TableCell className="text-right"><Skeleton className="h-4 w-16 ml-auto" /></TableCell>
                     <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                     <TableCell className="text-right"><Skeleton className="h-8 w-20 ml-auto" /></TableCell>
                   </TableRow>
                 ))
               ) : exchanges?.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center h-32 text-muted-foreground">
+                  <TableCell colSpan={6} className="text-center h-32 text-muted-foreground">
                     No exchanges configured.
                   </TableCell>
                 </TableRow>
@@ -143,6 +145,13 @@ export default function Exchanges() {
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">
                       {exchange.baseUrl}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {exchange.marketCount != null ? (
+                        <span className="font-mono font-semibold">{exchange.marketCount.toLocaleString()}</span>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">—</span>
+                      )}
                     </TableCell>
                     <TableCell className="text-sm">
                       {new Date(exchange.updatedAt).toLocaleString()}

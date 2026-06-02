@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCw, TrendingUp, AlertTriangle } from "lucide-react";
+import { formatPrice } from "@/lib/format";
 
 export default function Dashboard() {
   const { data: arbs, isLoading: arbsLoading } = useGetArbitrageOpportunities(
@@ -111,20 +112,20 @@ export default function Dashboard() {
                       <TableCell>
                         <div className="flex flex-col">
                           <span className="text-xs font-semibold">{arb.buyExchangeSlug.toUpperCase()}</span>
-                          <span className="text-xs text-muted-foreground">{Number(arb.buyPrice).toLocaleString(undefined, { maximumFractionDigits: 4 })}</span>
+                          <span className="text-xs text-muted-foreground font-mono">{formatPrice(arb.buyPrice)}</span>
                         </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col">
                           <span className="text-xs font-semibold">{arb.sellExchangeSlug.toUpperCase()}</span>
-                          <span className="text-xs text-muted-foreground">{Number(arb.sellPrice).toLocaleString(undefined, { maximumFractionDigits: 4 })}</span>
+                          <span className="text-xs text-muted-foreground font-mono">{formatPrice(arb.sellPrice)}</span>
                         </div>
                       </TableCell>
                       <TableCell className="text-right font-medium text-profit">
                         +{arb.spreadPct.toFixed(2)}%
                       </TableCell>
-                      <TableCell className="text-right">
-                        {Number(arb.spreadAbs).toLocaleString(undefined, { maximumFractionDigits: 4 })} {arb.quoteAsset}
+                      <TableCell className="text-right font-mono">
+                        {formatPrice(arb.spreadAbs)} {arb.quoteAsset}
                       </TableCell>
                     </TableRow>
                   ))}
