@@ -1,14 +1,8 @@
 import type { ExchangeAdapter } from "./types";
-import { binanceAdapter } from "./binance";
-import { okxAdapter } from "./okx";
-import { bybitAdapter } from "./bybit";
-import { indodaxAdapter } from "./indodax";
+import { lbankAdapter } from "./lbank";
 
 const adapters: ExchangeAdapter[] = [
-  binanceAdapter,
-  okxAdapter,
-  bybitAdapter,
-  indodaxAdapter,
+  lbankAdapter,
 ];
 
 const adapterMap = new Map<string, ExchangeAdapter>(
@@ -33,20 +27,14 @@ export const DEFAULT_EXCHANGES = adapters.map((a) => ({
 
 function getBaseUrl(slug: string): string {
   const urls: Record<string, string> = {
-    binance: "https://api.binance.com",
-    okx: "https://www.okx.com",
-    bybit: "https://api.bybit.com",
-    indodax: "https://indodax.com",
+    lbank: "https://api.lbkex.com",
   };
   return urls[slug] ?? "";
 }
 
 function getLogoUrl(slug: string): string {
   const logos: Record<string, string> = {
-    binance: "https://cryptologos.cc/logos/binance-coin-bnb-logo.png",
-    okx: "https://cryptologos.cc/logos/okb-okb-logo.png",
-    bybit: "https://s1.bybit.com/common/icon/icon_bybit_96.png",
-    indodax: "https://indodax.com/favicon.ico",
+    lbank: "https://lbank.com/favicon.ico",
   };
   return logos[slug] ?? "";
 }
